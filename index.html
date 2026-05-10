@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sinh nhật Mít — Tin nhắn lạ từ máy chủ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #000000;
+            --bg-card: #000000;
+            --text-primary: #00dd00;
+            --text-secondary: #00cc00;
+            --accent-purple: #00dd00;
+            --accent-cyan: #00dd00;
+            --accent-red: #00dd00;
+            --border-color: #00dd00;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000000;
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            background-attachment: fixed;
+        }
+
+        /* UTILITY CLASSES */
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .section-content {
+            width: 100%;
+            max-width: 700px;
+        }
+
+        h1 {
+            font-size: 28px;
+            margin-bottom: 30px;
+            text-align: center;
+            color: var(--accent-cyan);
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        h2 {
+            font-size: 24px;
+            margin-bottom: 20px;
+            color: var(--accent-purple);
+        }
+
+        p {
+            margin-bottom: 16px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        /* BUTTONS */
+        button {
+            background: #000000;
+            border: 2px solid #00dd00;
+            color: #00dd00;
+            padding: 14px 32px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+            margin-top: 20px;
+            font-family: 'Courier New', monospace;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 255, 0, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* SECTION 1: OPENING TERMINAL */
+        #terminal-section {
+            background: #000000;
+        }
+
+        .terminal-box {
+            background: #000000;
+            border: 2px solid var(--accent-purple);
+            border-radius: 8px;
+            padding: 30px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.8;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.2),
+                        inset 0 0 20px rgba(0, 255, 0, 0.05);
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .terminal-line {
+            margin-bottom: 12px;
+            min-height: 20px;
+            color: var(--accent-cyan);
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .terminal-line.success {
+            color: #00dd00;
+        }
+
+        .terminal-line.warning {
+            color: var(--accent-red);
+        }
+
+        .typing-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1em;
+            background: var(--accent-cyan);
+            margin-left: 4px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 49% {
+                opacity: 1;
+            }
+            50%, 100% {
+                opacity: 0;
+            }
+        }
+
+        .terminal-box button {
+            align-self: flex-start;
+            margin-top: 30px;
+        }
+
+        /* SECTION 2: IDENTITY VERIFICATION */
+        #verification-section {
+            background: #000000;
+        }
+
+        .verification-box {
+            background: #000000;
+            border: 2px solid var(--accent-cyan);
+            border-radius: 8px;
+            padding: 30px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+        }
+
+        .verification-line {
+            margin-bottom: 12px;
+            color: var(--text-secondary);
+            min-height: 20px;
+        }
+
+        .verification-line strong {
+            color: var(--accent-cyan);
+            font-weight: 600;
+        }
+
+        .progress-container {
+            margin: 30px 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 24px;
+            background: #000000;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            margin-bottom: 16px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #00dd00;
+            border-radius: 12px;
+            animation: fillProgress 3s ease-out forwards;
+            width: 0%;
+        }
+
+        @keyframes fillProgress {
+            to {
+                width: 100%;
+            }
+        }
+
+        @keyframes slideInVerification {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .success-message {
+            color: #00dd00;
+            margin-top: 20px;
+            font-weight: 600;
+            opacity: 0;
+            animation: fadeIn 0.5s ease-out 3.5s forwards;
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* SECTION 3: PROFILE CARD */
+        #profile-section {
+            background: #000000;
+        }
+
+        .profile-card {
+            background: #000000;
+            border: 2px solid var(--accent-purple);
+            border-radius: 8px;
+            padding: 30px;
+        }
+
+        .profile-header {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .profile-item {
+            padding: 12px;
+            background: #000000;
+            border-left: 3px solid var(--accent-purple);
+            border-radius: 4px;
+        }
+
+        .profile-label {
+            color: var(--text-secondary);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .profile-value {
+            color: var(--accent-cyan);
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .stat-section {
+            margin-top: 30px;
+        }
+
+        .stat-row {
+            margin-bottom: 20px;
+        }
+
+        .stat-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .stat-bar {
+            width: 100%;
+            height: 20px;
+            background: #000000;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .stat-fill {
+            height: 100%;
+            background: #00dd00;
+            border-radius: 10px;
+            width: 0%;
+            animation: fillStat 1s ease-out forwards;
+        }
+
+        @keyframes fillStat {
+            to {
+                width: var(--stat-width, 100%);
+            }
+        }
+
+        .profile-description {
+            margin-top: 30px;
+            padding: 20px;
+            background: #000000;
+            border-left: 3px solid var(--accent-cyan);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            .profile-header {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* SECTION 4: MISSION */
+        #mission-section {
+            background: #000000;
+        }
+
+        .mission-box {
+            background: #000000;
+            border: 2px solid var(--accent-red);
+            border-radius: 8px;
+            padding: 30px;
+        }
+
+        .mission-main {
+            padding: 20px;
+            background: #000000;
+            border-left: 3px solid var(--accent-red);
+            border-radius: 4px;
+            margin-bottom: 30px;
+            font-size: 15px;
+            line-height: 1.8;
+            color: var(--text-primary);
+        }
+
+        .mission-list {
+            list-style: none;
+        }
+
+        .mission-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #00dd00;
+            display: flex;
+            align-items: flex-start;
+            font-size: 14px;
+            color: var(--text-secondary);
+            gap: 12px;
+        }
+
+        .mission-item:last-child {
+            border-bottom: none;
+        }
+
+        .mission-item input[type="checkbox"] {
+            margin-top: 3px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--accent-red);
+        }
+
+        .mission-item.completed {
+            color: #00dd00;
+            text-decoration: line-through;
+        }
+
+        .mission-item.completed input[type="checkbox"] {
+            accent-color: #00dd00;
+        }
+
+        /* SECTION 5: MESSAGES */
+        #messages-section {
+            background: #000000;
+        }
+
+        .messages-container {
+            display: grid;
+            gap: 20px;
+        }
+
+        .message-card {
+            background: #000000;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 24px;
+            border-left: 4px solid var(--accent-purple);
+            transition: all 0.3s ease;
+            opacity: 0;
+            animation: slideIn 0.6s ease-out forwards;
+        }
+
+        .message-card:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .message-card:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .message-card:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        .message-card:nth-child(4) {
+            animation-delay: 0.6s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-card:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+        }
+
+        .message-number {
+            color: var(--accent-purple);
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .message-text {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            font-size: 14px;
+        }
+
+        /* SECTION 6: GIFTS */
+        #gifts-section {
+            background: #000000;
+        }
+
+        .gifts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .gift-card {
+            background: #000000;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-height: 200px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gift-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #000000;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .gift-card:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+        }
+
+        .gift-card:hover::before {
+            opacity: 1;
+        }
+
+        .gift-icon {
+            font-size: 32px;
+            margin-bottom: 12px;
+            z-index: 1;
+        }
+
+        .gift-title {
+            color: var(--accent-purple);
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: 600;
+            z-index: 1;
+        }
+
+        .gift-content {
+            color: var(--text-secondary);
+            font-size: 13px;
+            line-height: 1.6;
+            z-index: 1;
+            max-height: 0;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            opacity: 0;
+        }
+
+        .gift-card.opened .gift-content {
+            max-height: 500px;
+            opacity: 1;
+            margin-top: 12px;
+        }
+
+        .gift-card.opened .gift-hint {
+            display: none;
+        }
+
+        .gift-hint {
+            color: var(--text-secondary);
+            font-size: 12px;
+            margin-top: 12px;
+            z-index: 1;
+        }
+
+        /* SECTION 7: FINAL CONFIRMATION */
+        #confirmation-section {
+            background: #000000;
+        }
+
+        .confirmation-box {
+            background: #000000;
+            border: 2px solid var(--accent-red);
+            border-radius: 8px;
+            padding: 30px;
+        }
+
+        .confirmation-text {
+            font-size: 15px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+            color: var(--text-primary);
+        }
+
+        .confirmation-checklist {
+            list-style: none;
+            margin: 30px 0;
+        }
+
+        .confirmation-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #00dd00;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .confirmation-item:last-child {
+            border-bottom: none;
+        }
+
+        .confirmation-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--accent-red);
+        }
+
+        .confirmation-button {
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            margin-top: 30px;
+        }
+
+        .final-message {
+            margin-top: 40px;
+            padding: 20px;
+            background: #000000;
+            border-left: 3px solid #00dd00;
+            border-radius: 4px;
+            color: #00dd00;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            line-height: 1.8;
+            max-height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+
+        .final-message.show {
+            max-height: 400px;
+            opacity: 1;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            section {
+                min-height: auto;
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            h2 {
+                font-size: 20px;
+            }
+
+            .terminal-box,
+            .verification-box,
+            .profile-card,
+            .mission-box,
+            .confirmation-box {
+                padding: 20px;
+                font-size: 13px;
+            }
+
+            .gifts-grid {
+                grid-template-columns: 1fr;
+            }
+
+            button {
+                padding: 12px 24px;
+                font-size: 14px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- SECTION 1: OPENING TERMINAL -->
+    <section id="terminal-section">
+        <div class="section-content">
+            <div class="terminal-box">
+                <div id="terminal-content"></div>
+                <button onclick="scrollToSection('verification-section')">Bắt đầu nhiệm vụ</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 2: IDENTITY VERIFICATION -->
+    <section id="verification-section">
+        <div class="section-content">
+            <h1>Xác minh danh tính</h1>
+            <div class="verification-box">
+                <div id="verification-content"></div>
+                <div id="final-verification-message"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 3: PROFILE CARD -->
+    <section id="profile-section">
+        <div class="section-content">
+            <h1>Hồ sơ cá thể online</h1>
+            <div class="profile-card">
+                <div class="profile-header">
+                    <div class="profile-item">
+                        <div class="profile-label">Username</div>
+                        <div class="profile-value">Mít</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="profile-label">Nguồn phát hiện</div>
+                        <div class="profile-value">Liên Quân</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="profile-label">Phân loại</div>
+                        <div class="profile-value">Game thủ có "Tâm"</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="profile-label">Độ hiếm</div>
+                        <div class="profile-value">SSS</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="profile-label">Trạng thái</div>
+                        <div class="profile-value">Sinh nhật</div>
+                    </div>
+                    <div class="profile-item">
+                        <div class="profile-label">Tuổi</div>
+                        <div class="profile-value">24</div>
+                    </div>
+                </div>
+
+                <div class="stat-section">
+                    <div class="stat-row">
+                        <div class="stat-label">
+                            <span>Độ hài hước</span>
+                            <span>99/100</span>
+                        </div>
+                        <div class="stat-bar">
+                            <div class="stat-fill" style="--stat-width: 99%;"></div>
+                        </div>
+                    </div>
+                    <div class="stat-row">
+                        <div class="stat-label">
+                            <span>Độ khó đoán</span>
+                            <span>91/100</span>
+                        </div>
+                        <div class="stat-bar">
+                            <div class="stat-fill" style="--stat-width: 91%;"></div>
+                        </div>
+                    </div>
+                    <div class="stat-row">
+                        <div class="stat-label">
+                            <span>Khả năng xuất hiện bất ngờ</span>
+                            <span>84/100</span>
+                        </div>
+                        <div class="stat-bar">
+                            <div class="stat-fill" style="--stat-width: 84%;"></div>
+                        </div>
+                    </div>
+                    <div class="stat-row">
+                        <div class="stat-label">
+                            <span>Khả năng làm cuộc trò chuyện bớt nhạt</span>
+                            <span>95/100</span>
+                        </div>
+                        <div class="stat-bar">
+                            <div class="stat-fill" style="--stat-width: 95%;"></div>
+                        </div>
+                    </div>
+                    <div class="stat-row">
+                        <div class="stat-label">
+                            <span>Mức độ cần được chúc mừng hôm nay</span>
+                            <span>100/100</span>
+                        </div>
+                        <div class="stat-bar">
+                            <div class="stat-fill" style="--stat-width: 100%;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-description">
+                    <p>Một cá thể được phát hiện qua một vài trận game tưởng như rất bình thường.</p>
+                    <p>Ban đầu chỉ là một cái tên lướt qua màn hình.
+Sau đó, bằng một cách không cần giải thích quá rõ,
+cái tên đó bắt đầu được nhớ đến.</p>
+                    <p>Không phải vì xuất hiện quá nhiều.
+Mà vì mỗi lần xuất hiện đều khiến cuộc trò chuyện bớt nhạt hơn một chút.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 4: MISSION -->
+    <section id="mission-section">
+        <div class="section-content">
+            <h1>Nhiệm vụ sinh nhật</h1>
+            <div class="mission-box">
+                <div class="mission-main">
+                    <strong>Nhiệm vụ chính:</strong><br>
+                    Bước vào tuổi mới, cố gắng ít bug hơn, ít thức khuya hơn,<br>
+                    và nếu được thì đừng xem 3 giờ sáng là giờ vàng phát triển bản thân.
+                </div>
+
+                <h2>Nhiệm vụ phụ:</h2>
+                <ul class="mission-list">
+                    <li class="mission-item">
+                        <input type="checkbox">
+                        <span>Ngủ sớm hơn, vì chơi tới 2–3 giờ sáng không làm rank sáng hơn, chỉ làm mắt tối hơn.</span>
+                    </li>
+                    <li class="mission-item">
+                        <input type="checkbox">
+                        <span>Tiếp tục hài hước, nhưng bớt thả mấy câu khiến người khác phải tự hỏi: "Ủa nó nói thật hay nó đang khùng?"</span>
+                    </li>
+                    <li class="mission-item">
+                        <input type="checkbox">
+                        <span>Online thì vui, nhưng đừng biến mất như vừa bị hệ thống đá khỏi server.</span>
+                    </li>
+                    <li class="mission-item">
+                        <input type="checkbox">
+                        <span>Giữ tinh thần chơi vui là chính, cay cú là phụ, phá giấc ngủ là không cần thiết.</span>
+                    </li>
+                    <li class="mission-item">
+                        <input type="checkbox">
+                        <span>Tuổi mới bớt làm mấy pha "nhét chữ". (Nếu được thì trả lời: "Victor Vũ đã liên hệ anh viết kịch bản chưa?")</span>
+                    </li>
+                </ul>
+
+                <h2 style="margin-top: 30px;">Nhiệm vụ đã hoàn thành:</h2>
+                <ul class="mission-list">
+                    <li class="mission-item completed">
+                        <input type="checkbox" checked disabled>
+                        <span>Qua thêm một năm mà chưa bị đời uninstall.</span>
+                    </li>
+                    <li class="mission-item completed">
+                        <input type="checkbox" checked disabled>
+                        <span>Vẫn còn khả năng làm người khác cười, dù đôi khi không rõ là cố ý hay vô tình.</span>
+                    </li>
+                    <li class="mission-item completed">
+                        <input type="checkbox" checked disabled>
+                        <span>Vẫn có người nhớ sinh nhật, một chuyện đáng ngạc nhiên trong cái internet bạc tình này.</span>
+                    </li>
+                    <li class="mission-item completed">
+                        <input type="checkbox" checked disabled>
+                        <span>Từ một người gặp qua game, đã được nâng cấp thành người không nên quên chúc mừng.</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 5: MESSAGES -->
+    <section id="messages-section">
+        <div class="section-content">
+            <h1>Hộp thư chưa gửi</h1>
+            <div class="messages-container">
+                <div class="message-card">
+                    <div class="message-number">Message #01</div>
+                    <p class="message-text">Ban đầu, hồ sơ này chỉ được tạo từ một kết nối khá vòng vo qua người khác.<br><br>Một cái tên lướt qua màn hình.
+Một vài cuộc trò chuyện tưởng như không có gì cần lưu lại.
+Rồi bằng một quy trình rất khó giải thích,
+đối tượng được chuyển từ mục "người lạ trên internet"
+sang mục "không nên quên sinh nhật".<br><br>Kết luận tạm thời:
+Internet đôi khi vẫn tạo ra vài lỗi hệ thống khá ổn.</p>
+                </div>
+
+                <div class="message-card">
+                    <div class="message-number">Message #02</div>
+                    <p class="message-text">Đối tượng sở hữu một năng lực rất đáng ngờ:
+bịa chuyện, thêm thoại, và nhét chữ vào mồm người khác
+với một sự tự tin không rõ từ đâu ra.<br><br>Người khác mới nói nửa câu,
+đối tượng đã kịp viết tiếp phần còn lại,
+thêm bối cảnh,
+thêm động cơ,
+thêm luôn cả kết luận.<br><br>Hành vi này cần bị lên án.
+Nhưng đáng tiếc là khá buồn cười.</p>
+                </div>
+
+                <div class="message-card">
+                    <div class="message-number">Message #03</div>
+                    <p class="message-text">Hồ sơ ghi nhận đối tượng hiện đang hoạt động tại Vũng Tàu,
+có Trúc Thảo giám sát một phần hành vi.<br><br>Tuy nhiên, hệ thống vẫn chưa xác nhận được
+liệu có ai thật sự kiểm soát nổi những pha troll,
+những câu bịa,
+và mấy màn nói chuyện làm người khác phải đứng hình hay không.</p>
+                </div>
+
+                <div class="message-card">
+                    <div class="message-number">Message #04</div>
+                    <p class="message-text">Tuổi mới, đề xuất đối tượng thực hiện một vài cập nhật nhỏ:<br><br>bớt thức khuya một chút,
+bớt bịa chuyện trắng trợn một chút,
+bớt tự tin phát biểu những thứ nghe như vừa được biên kịch trong đầu,
+và nếu có cầm AD thì hạn chế biến trận đấu thành phim tài liệu về sự mất kiểm soát.<br><br>Ngoài ra, hệ thống không yêu cầu thay đổi quá nhiều.<br><br>Cứ tiếp tục là một cá thể online hơi nhảm,
+hơi khó đoán,
+đôi lúc rất đáng bị report,
+nhưng vẫn đủ vui để được nhớ tới.<br><br>Chúc mừng sinh nhật, Mít.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 6: GIFTS -->
+    <section id="gifts-section">
+        <div class="section-content">
+            <h1>Quà đã được mã hóa</h1>
+            <div class="gifts-grid">
+                <div class="gift-card" onclick="toggleGift(this)">
+                    <div class="gift-icon">🔧</div>
+                    <div class="gift-title">BẢN VÁ GIẤC NGỦ</div>
+                    <div class="gift-hint">Bấm để mở</div>
+                    <div class="gift-content">Đã mở khóa một bản vá nhẹ cho tuổi mới:<br><br>Giảm 12% khả năng xem 2–3 giờ sáng là khung giờ sinh hoạt hợp pháp.
+Giảm 8% hành vi "thêm một trận nữa thôi" rồi bay luôn giấc ngủ.
+Tăng 5% xác suất tỉnh dậy mà không thấy đời như màn hình loading lỗi.<br><br>Hiệu lực: chưa rõ.
+Vì đối tượng có tiền sử chống cập nhật.</div>
+                </div>
+
+                <div class="gift-card" onclick="toggleGift(this)">
+                    <div class="gift-icon">📜</div>
+                    <div class="gift-title">GIẤY PHÉP BỊA CHUYỆN</div>
+                    <div class="gift-hint">Bấm để mở</div>
+                    <div class="gift-content">Đối tượng được cấp quyền bịa chuyện trong phạm vi giải trí.<br><br>Điều kiện sử dụng:
+- Không nhét chữ quá sâu vào mồm người khác.
+- Không tự viết luôn động cơ, bối cảnh, kết luận rồi bắt nạn nhân nhận tội.
+- Không dùng giọng quá tự tin khi dữ liệu đầu vào bằng không.<br><br>Vi phạm quá 3 lần:
+hệ thống tự động chuyển sang chế độ "ừ rồi, tin lắm".</div>
+                </div>
+
+                <div class="gift-card" onclick="toggleGift(this)">
+                    <div class="gift-icon">💪</div>
+                    <div class="gift-title">GÓI HỖ TRỢ AD 1-9</div>
+                    <div class="gift-hint">Bấm để mở</div>
+                    <div class="gift-content">Đối tượng được tặng một gói hỗ trợ tinh thần khi cầm AD.<br><br>Bao gồm:
+- 01 lời nhắc: đứng sau team không phải là hèn.
+- 01 cảnh báo: thấy địch không có nghĩa là phải lao lên.
+- 01 quyền im lặng sau trận nếu KDA quá cảm động.
+- 01 câu an ủi: ít nhất vẫn còn sinh nhật.<br><br>Lưu ý:
+Gói này không đảm bảo cải thiện kỹ năng.
+Chỉ giảm nhẹ thiệt hại danh dự.</div>
+                </div>
+
+                <div class="gift-card" onclick="toggleGift(this)">
+                    <div class="gift-icon">🏆</div>
+                    <div class="gift-title">CHỨNG NHẬN CÁ THỂ</div>
+                    <div class="gift-hint">Bấm để mở</div>
+                    <div class="gift-content">Sau quá trình kiểm tra, hệ thống xác nhận:<br><br>Đối tượng hơi nhảm.
+Hơi khó đoán.
+Có dấu hiệu bịa chuyện quá tay.
+Đôi lúc cần được Trúc Thảo giám sát hành vi.<br><br>Nhưng vẫn thuộc nhóm:
+"không nên quên sinh nhật".<br><br>Kết luận:
+Lưu hồ sơ.
+Gia hạn thêm một tuổi.
+Cho tiếp tục tồn tại trong danh sách những cá thể online đáng nhớ.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 7: FINAL CONFIRMATION -->
+    <section id="confirmation-section">
+        <div class="section-content">
+            <h1>Xác nhận hoàn tất nhiệm vụ</h1>
+            <div class="confirmation-box">
+                <p class="confirmation-text">
+                    <strong>Hồ sơ: Nguyễn Minh Tâm (Mít)</strong><br><br>
+                    Xác nhận rằng mốc 24 tuổi đã được mở khóa thành công.
+                </p>
+
+                <p style="color: var(--text-secondary); font-size: 14px; margin-bottom: 20px;">Điều khoản gia hạn phiên bản tuổi mới:</p>
+
+                <ul class="confirmation-checklist">
+                    <li class="confirmation-item">
+                        <input type="checkbox">
+                        <span>tiếp tục tồn tại, dù hệ thống đôi lúc vận hành khá đáng ngờ,</span>
+                    </li>
+                    <li class="confirmation-item">
+                        <input type="checkbox">
+                        <span>tiếp tục lớn lên, nhưng không cần biến thành một người quá nghiêm túc,</span>
+                    </li>
+                    <li class="confirmation-item">
+                        <input type="checkbox">
+                        <span>tiếp tục giữ quyền bịa chuyện, troll đúng lúc, và làm cuộc trò chuyện bớt nhạt,</span>
+                    </li>
+                    <li class="confirmation-item">
+                        <input type="checkbox">
+                        <span>tiếp tục là một cá thể online hơi khó đoán nhưng đủ vui để được nhớ tới,</span>
+                    </li>
+                    <li class="confirmation-item">
+                        <input type="checkbox">
+                        <span>và nghiêm túc xem xét việc ngủ sớm hơn, thay vì đối xử với 2–3 giờ sáng như khung giờ sinh hoạt hợp pháp.</span>
+                    </li>
+                </ul>
+
+                <button class="confirmation-button" onclick="finalConfirmation()">Ký xác nhận</button>
+
+                <div id="final-message" class="final-message">
+                    <div style="margin-bottom: 12px;">✓ Xác nhận thành công.</div>
+                    <div style="margin-bottom: 12px;">Hồ sơ đã được gia hạn thêm 1 năm.</div>
+                    <div style="margin-bottom: 12px;"><strong>Chúc mừng sinh nhật, Mít.</strong></div>
+                    <div style="margin-bottom: 12px;">Hệ thống ghi nhận:
+đối tượng vẫn hơi nhảm,
+vẫn có dấu hiệu bịa chuyện quá tay,
+vẫn cần theo dõi thêm ở khung giờ sau nửa đêm,
+nhưng hoàn toàn đủ điều kiện bước tiếp sang phiên bản 24.</div>
+                    <div style="margin-bottom: 12px;">Kết luận:
+tiếp tục tồn tại.
+tiếp tục gây nhiễu internet.
+tiếp tục được nhớ tới.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // TYPEWRITER EFFECT
+        function typeWriter(element, text, speed = 50) {
+            let index = 0;
+            element.innerHTML = '';
+
+            function type() {
+                if (index < text.length) {
+                    element.innerHTML += text.charAt(index);
+                    index++;
+                    setTimeout(type, speed);
+                }
+            }
+
+            type();
+        }
+
+        // SMOOTH SCROLL
+        function scrollToSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // TOGGLE GIFT
+        function toggleGift(element) {
+            element.classList.toggle('opened');
+        }
+
+        // FINAL CONFIRMATION
+        function finalConfirmation() {
+            const finalMessage = document.getElementById('final-message');
+            finalMessage.classList.add('show');
+        }
+
+        // INITIALIZE ON PAGE LOAD
+        document.addEventListener('DOMContentLoaded', function() {
+            // Section 1: Terminal
+            const terminalLines = [
+                { text: 'Đang kết nối tới máy chủ sinh nhật…', class: '' },
+                { text: 'Kết nối thành công.', class: 'success' },
+                { text: 'Phát hiện một cá thể online tên: Mít', class: '' },
+                { text: 'Mã định danh: AOV-SERVER-ADC-NMT', class: '' },
+                { text: 'Trạng thái hiện tại: Vừa chạm mốc 24 tuổi.', class: '' },
+                { text: 'Mức độ đáng chú ý: Cao bất thường.', class: 'warning' },
+                { text: '', class: '' },
+                { text: 'Ghi chú hệ thống:', class: '' },
+                { text: 'Ban đầu, kết nối này được thiết lập qua một danh tính trung gian.', class: '' },
+                { text: 'Dự kiến: chỉ là vài trận Liên Quân.', class: '' },
+                { text: 'Kết quả thực tế: phát sinh một tình bạn ngoài kịch bản.', class: 'success' },
+                { text: '', class: '' },
+                { text: 'Một nhiệm vụ đặc biệt đã được gửi đến cho bạn.', class: '' },
+                { text: 'Bạn có muốn mở nhiệm vụ không?', class: '' }
+            ];
+
+            const terminalContent = document.getElementById('terminal-content');
+            let lineIndex = 0;
+
+            function displayNextLine() {
+                if (lineIndex < terminalLines.length) {
+                    const line = terminalLines[lineIndex];
+                    const lineElement = document.createElement('div');
+                    lineElement.className = `terminal-line ${line.class}`;
+                    lineElement.innerHTML = line.text;
+                    terminalContent.appendChild(lineElement);
+                    lineIndex++;
+                    setTimeout(displayNextLine, 500);
+                }
+            }
+
+            displayNextLine();
+
+            // Section 2: Verification with typing effect
+            const verificationContent = document.getElementById('verification-content');
+            const verificationLines = [
+                { text: 'Đang xác minh danh tính…', class: '' },
+                { text: '', class: '' },
+                { text: '<strong>Tên người nhận:</strong> Nguyễn Minh Tâm (Mít)', class: '' },
+                { text: '<strong>Mã hồ sơ:</strong> MÍT-LIÊN-QUÂN-10-05', class: '' },
+                { text: '<strong>Nguồn kết nối:</strong> Liên Quân Mobile', class: '' },
+                { text: '<strong>Tuyến kết nối:</strong> Bạn của bạn gái người gửi', class: '' },
+                { text: '', class: '' },
+                { text: '<strong>Ghi chú:</strong>', class: '' },
+                { text: 'Ban đầu chỉ là vài trận game qua một cái tên khác.', class: '' },
+                { text: 'Không ngờ sau đó lại thành một người thật sự được nhớ tới.', class: '' },
+                { text: '', class: '' },
+                { text: '<strong>Trạng thái hồ sơ:</strong> Được phép nhận nhiệm vụ sinh nhật.', class: '' }
+            ];
+
+            let verificationLineIndex = 0;
+
+            function displayNextVerificationLine() {
+                if (verificationLineIndex < verificationLines.length) {
+                    const line = verificationLines[verificationLineIndex];
+                    const lineElement = document.createElement('div');
+                    lineElement.className = `verification-line ${line.class}`;
+                    lineElement.innerHTML = line.text;
+                    lineElement.style.opacity = '0';
+                    lineElement.style.animation = 'slideInVerification 0.6s ease-out forwards';
+                    verificationContent.appendChild(lineElement);
+                    verificationLineIndex++;
+                    setTimeout(displayNextVerificationLine, 400);
+                } else {
+                    // Show loading bar after all lines
+                    showProgressBar();
+                }
+            }
+
+            function showProgressBar() {
+                const progressContainer = document.createElement('div');
+                progressContainer.className = 'progress-container';
+                progressContainer.innerHTML = `
+                    <div class="progress-label">
+                        <span>Đang xác minh danh tính...</span>
+                        <span id="progress-percent">0%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill-bar"></div>
+                    </div>
+                `;
+                verificationContent.appendChild(progressContainer);
+
+                // Animate progress bar width
+                setTimeout(() => {
+                    const progressFill = document.getElementById('progress-fill-bar');
+                    let progress = 0;
+                    const progressInterval = setInterval(() => {
+                        progress += Math.random() * 25;
+                        if (progress > 100) progress = 100;
+                        progressFill.style.width = progress + '%';
+                        document.getElementById('progress-percent').textContent = Math.floor(progress) + '%';
+                        if (progress >= 100) {
+                            clearInterval(progressInterval);
+                            showSuccessMessage();
+                        }
+                    }, 300);
+                }, 200);
+            }
+
+            function showSuccessMessage() {
+                const successMsg = document.createElement('div');
+                successMsg.className = 'success-message';
+                successMsg.innerHTML = '✓ Danh tính đã được xác nhận.<br>Chào mừng quay lại, Mít.';
+                verificationContent.appendChild(successMsg);
+            }
+
+            displayNextVerificationLine();
+        });
+    </script>
+</body>
+</html>
